@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="X 用户主页定时抓取控制台">
+  <title>Profile Pulse — X 采集控制台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&family=Syne:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Profile Pulse 首页">
+      <span class="brand-mark"><i></i><i></i><i></i></span>
+      <span>PROFILE PULSE</span>
+    </a>
+    <div class="top-meta"><span>LOCAL / NODE.JS</span><span id="clock">--:--:--</span></div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">X PROFILE OBSERVATORY <span>NO. 01</span></p>
+        <h1>把动态，<br><em>变成信号。</em></h1>
+      </div>
+      <div class="hero-copy">
+        <p>为单个公开 X 主页持续采样。设置节奏，手动触发，并在同一个视野里确认每次采集。</p>
+        <div class="target-chip"><span class="pulse-dot"></span><b id="target-handle">@thsottiaux</b><a id="target-link" href="https://x.com/thsottiaux" target="_blank" rel="noreferrer">打开 ↗</a></div>
+      </div>
+    </section>
+
+    <section class="status-ribbon" aria-label="抓取状态">
+      <div class="status-main">
+        <span class="status-orbit"><i></i></span>
+        <div><small>运行状态</small><strong id="run-status">正在连接</strong></div>
+      </div>
+      <div><small>上次采集</small><strong id="last-run">—</strong></div>
+      <div><small>下次采集</small><strong id="next-run">—</strong></div>
+      <div><small>最近收获</small><strong><span id="latest-count">0</span> posts</strong></div>
+    </section>
+
+    <section class="workspace">
+      <aside class="settings-panel">
+        <div class="section-heading"><span>01</span><div><small>CONTROL</small><h2>采集设置</h2></div></div>
+        <form id="settings-form">
+          <label class="field">
+            <span>目标主页</span>
+            <input id="profile-url" name="profileUrl" type="url" required autocomplete="url">
+          </label>
+
+          <div class="field">
+            <span>自动采集</span>
+            <label class="switch-row">
+              <span><b>定时任务</b><small>按设定频率持续执行</small></span>
+              <input id="schedule-enabled" name="scheduleEnabled" type="checkbox">
+              <i aria-hidden="true"></i>
+            </label>
+          </div>
+
+          <div class="three-fields">
+            <label class="field compact"><span>频率</span><div class="input-suffix"><input id="interval" name="intervalMinutes" type="number" min="5" max="10080" required><i>分钟</i></div></label>
+            <label class="field compact"><span>每次数量</span><div class="input-suffix"><input id="max-posts" name="maxPosts" type="number" min="1" max="100" required><i>条</i></div></label>
+            <label class="field compact"><span>最大重试</span><div class="input-suffix"><input id="max-retries" name="maxRetries" type="number" min="0" max="10" required><i>次</i></div></label>
+          </div>
+
+          <label class="field">
+            <span>X COOKIE <button class="hint-button" id="cookie-help" type="button" aria-label="Cookie 说明">?</button></span>
+            <div class="secret-input"><input id="cookie" name="cookie" type="password" placeholder="未填写 — 公开访问模式" autocomplete="off"><button id="toggle-cookie" type="button">显示</button></div>
+            <small id="cookie-state">Cookie 仅保存在当前机器</small>
+          </label>
+
+          <label class="field">
+            <span class="field-label">网络代理 <button class="mini-action" id="clear-proxy" type="button" hidden>清除</button></span>
+            <div class="proxy-input"><input id="proxy-url" name="proxyUrl" type="password" placeholder="http://127.0.0.1:7890" autocomplete="off"><button id="test-proxy" type="button">测试连接</button></div>
+            <small id="proxy-state">未配置 · 当前使用直连</small>
+          </label>
+
+          <button class="save-button" type="submit"><span>保存设置</span><i>↳</i></button>
+        </form>
+
+        <div class="manual-block">
+          <div><small>MANUAL OVERRIDE</small><p>立即启动一次采集，不影响下一轮定时计划。</p></div>
+          <button id="scrape-now" type="button"><span class="button-radar"></span><b>立即采集</b></button>
+        </div>
+      </aside>
+
+      <section class="results-panel">
+        <div class="results-head">
+          <div class="section-heading"><span>02</span><div><small>ARCHIVE</small><h2>采集记录</h2></div></div>
+          <button id="export-json" class="export-link" type="button" disabled>导出最新 JSON ↓</button>
+        </div>
+        <div id="error-banner" class="error-banner" hidden></div>
+        <div id="runs" class="runs" aria-live="polite">
+          <div class="empty"><div class="empty-radar"><i></i><i></i><i></i></div><h3>等待第一轮信号</h3><p>保存设置后，点击“立即采集”。</p></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="cookie-dialog">
+    <button class="dialog-close" aria-label="关闭">×</button>
+    <small>AUTHENTICATION NOTE</small>
+    <h2>当 X 要求登录时</h2>
+    <p>登录 X 后，从浏览器开发者工具的 Network 面板复制任意 x.com 请求的完整 <code>Cookie</code> 请求头，再粘贴到设置中。</p>
+    <p class="warning">Cookie 等同于登录凭证。它只应保存在你自己的机器，不要发送给他人。</p>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

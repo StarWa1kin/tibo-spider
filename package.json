@@ -1,0 +1,19 @@
+{
+  "name": "x-profile-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A focused X profile scraper with scheduling and a local control panel.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "capture:headless": "node scripts/capture-headless.js",
+    "check": "node --check src/server.js && node --check src/scraper.js && node --check public/app.js"
+  },
+  "dependencies": {
+    "playwright-core": "1.62.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
