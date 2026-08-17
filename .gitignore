@@ -1,0 +1,9 @@
+node_modules/
+.npm-cache/
+.data/
+public/records/*.json
+.env
+.playwright-cli/
+output/playwright/
+*.log
+.DS_Store
